@@ -39,3 +39,10 @@ memoizing
 Memoizing
 memoizations
 detemper
+tritone
+Eb
+center
+speedup
+Bb
+Db
+janky

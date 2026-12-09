@@ -13,7 +13,7 @@
 
 = Graph-based concordance and contextual tonicity-root-perception analysis with pitch memory for large chords
 
-_in 5D with multiverse and timetravel_
+_in 5D with multiverse and time travel_
 
 #figure(image("img/banner.webp", width: 100%), caption: [Banner image])
 
@@ -38,7 +38,7 @@ Two key ideas that make it work:
 + Modelling subjective interpretations of chords as trees, where a (parent, child) edge is used to model the listener hearing the child note with respect to the parent note, e.g. `C->E` means E is heard as M3 of C. By aggregating over the space of interpretations, the model considers different permutations of substructures present in the chord that all contribute to the gestalt. (See #link(<generalizing-polyadic-complexity-using-interpretation-trees>)[Interpretation Trees])
 + Using the asymmetry of the complexity of intervals about the octave to break the symmetry of chord duality/negative harmony. E.g., it is generally accepted that P4 and P5 do not have the same complexity, even though they are octave-duals of each other. This asymmetry is exploited so that intervals have a preferred natural order, and this preference contributes to the likelihood of choosing one interpretation of the chord over another. (See #link(<base-case-dyadic-tonicity>)[Dyadic Tonicity])
 
-Because it only depends on dyadic relationships, it is computationally efficient and can run in realtime. This model powers the automatic just intonation detemperament, root detection, and dissonance scoring logic in my visualizer which responds as I play.
+Because it only depends on dyadic relationships, it is computationally efficient and can run in real-time. This model powers the automatic just intonation detemperament, root detection, and dissonance scoring logic in my visualizer which responds as I play.
 
 Example of previous algorithm (less accurate root detection, requires hard coding rules based on circle of fifths which does not work for non-standard tonalities):
 
@@ -224,7 +224,7 @@ There are models out there large enough to make sense of music. However, the two
 
 + *No explainability*. There are models that are a working black-box that spits out sensible harmony, but the point of this exercise/experiment is to find whether there are any principles that influence complexity and root perception that can be made objective enough for a computer to evaluate. Of course, not everything can be explained through computation alone, but I am interested to find out the exact extent of what can and cannot be done. Hence, ML won't work for this purpose.
 
-+ *Not enough training data*. The goal of this algorithm is to be able to analyze the complexity and tonicities of any arbitrary tunings. The inputs to the algorithm are raw Hz values, and the point is for any arbitrary frequencies from whatever tuning to be supported. The issue with most models that train on MIDI/FFT melspectrograms is the 12-centric quantization of pitch, which makes it impossible to generalize to arbitrary tunings in a way that is true to the "hidden underlying human model" of pitch and complexity perception. Ideally, the algorithm should see 12edo as a special case of the underlying logic, and any other tuning system should have exactly the same underlying logic applied.
++ *Not enough training data*. The goal of this algorithm is to be able to analyse the complexity and tonicities of any arbitrary tunings. The inputs to the algorithm are raw Hz values, and the point is for any arbitrary frequencies from whatever tuning to be supported. The issue with most models that train on MIDI/FFT melspectrograms is the 12-centric quantization of pitch, which makes it impossible to generalize to arbitrary tunings in a way that is true to the "hidden underlying human model" of pitch and complexity perception. Ideally, the algorithm should see 12edo as a special case of the underlying logic, and any other tuning system should have exactly the same underlying logic applied.
 
 === Base case: Dyadic complexity <base-case-dyadic-complexity>
 
@@ -319,7 +319,7 @@ The main challenge of dyadic methods is to ensure that the 5-limit JI major tria
 
 My thought process:
 
-- In a vacuum, when I hear both `4:5:6` and `10:12:15`, I would instinctively hear the lowest note as the root, the top note as a fifth coloring above the root, and the middle note as the note that helps identify the quality of a chord.
+- In a vacuum, when I hear both `4:5:6` and `10:12:15`, I would instinctively hear the lowest note as the root, the top note as a fifth colouring above the root, and the middle note as the note that helps identify the quality of a chord.
 - I would judge the notes in the triad relative to the most rooted note, followed by the fifth, then lastly the middle note. E.g., if I hear C-E-G in a vacuum, I wouldn't instinctively think of judging C as the b6 of E unless forced to by some other context.
 - Therefore, there must be a way to ascertain how "tonic" each note in the triad is, then use that to weight the importance of each dyad's complexity score.
 
@@ -348,13 +348,13 @@ Some choices of $f$:
 
 Let's work out some numbers to see if this works.
 
-For exaple, we can try this simple heuristic to get the tonicity of the notes in the triad:
+For example, we can try this simple heuristic to get the tonicity of the notes in the triad:
 
 + For each dyad, add the `dyadic_tonicity` to the lower note's raw tonicity score, and add `1 - dyadic_tonicity` to the higher note's raw tonicity score.
 + Take the average tonicity score for each note by dividing by the number of dyads it is part of (i.e., divide by $N - 1$ where $N$ is the number of notes in the chord).
 + Apply softmax on average tonicity scores to get a probability distribution summing to 1.
 
-According to the comutations in #link(<base-case-dyadic-complexity>)[Base case: Dyadic complexity] and #link(<base-case-dyadic-tonicity>)[Base case: Dyadic tonicity], we have:
+According to the computations in #link(<base-case-dyadic-complexity>)[Base case: Dyadic complexity] and #link(<base-case-dyadic-tonicity>)[Base case: Dyadic tonicity], we have:
 
 #table(
   columns: 3,
@@ -438,7 +438,7 @@ To evaluate complexity based on this particular interpretation tree:
 
       where $a in [0,1]$ is the dyadic complexity between parent and child and $s in [0,1]$ is the subtree complexity of the child subtree.
 
-      #link("https://www.desmos.com/calculator/pqopcbjxkl")[Link to desmos]
+      #link("https://www.desmos.com/calculator/pqopcbjxkl")[Link to Desmos]
 
       This formula was chosen so that:
       - $"comp" (0.5, 0.5) = 0.5$: neutral complexity of both edge and subtree should return neutral 0.5.
@@ -488,7 +488,7 @@ This completes the first part --- now we can evaluate the complexity given a sin
 The next challenge: How to aggregate over different interpretations of the same voicing to form a single complexity score?
 
 + Going back to the C13b9 voicing example, note that there are many other ways of interpreting this particular voicing, and not necessarily with C as the root. Though, certain ways of interpreting will feel more intuitive than others. How do we model this?
-  - E.g., we could also interpret the voicing as an Bbdim (Bb Db E) over an Am dyad (A C), but this does not feel intuitive to me.
+  - E.g., we could also interpret the voicing as a Bbdim (Bb Db E) over an Am dyad (A C), but this does not feel intuitive to me.
     #figure(image("img/C13b9-weird.drawio.png"), caption: [Weird C13b9 interpretation])
 
 
@@ -612,7 +612,7 @@ Four different aggregation methods were tested: Where $k_i$ is the complexity sc
 + Exponential weighted mean: $(sum_(i=1)^N k_i e^(k_i)) / (sum_(i=1)^N e^(k_i))$
   - Complexities with smaller values are weighted less heavily.
 
-Initially, I was inclined to use either the harmonic or inverse exp weighted mean, because intuitively I thought that if a particular root interpretation allows for a few interpretation trees to have significantly lower complexity than the rest, then the listener should update their subjective model of tonicity to favor hearing the current music with respect to whichever root that allows for an interpretation that obtains the least complexity.
+Initially, I was inclined to use either the harmonic or inverse exp weighted mean, because intuitively I thought that if a particular root interpretation allows for a few interpretation trees to have significantly lower complexity than the rest, then the listener should update their subjective model of tonicity to favour hearing the current music with respect to whichever root that allows for an interpretation that obtains the least complexity.
 
 However, in terms of raw numbers, I wanted to widen the gap between the probability of C being the root and the probability of G being the root. Hence, I at this point I considered using the exponentially weighted mean to aggregate per-root complexities. Musically speaking, this means that if any root choice allows for the listener to construct a high-complexity interpretation, that high-complexity interpretation would affect the overall complexity score of that root choice more significantly than a low-complexity interpretation would, e.g., multiple low-complexity interpretations are needed to "balance out" a single high-complexity interpretation.
 
@@ -936,7 +936,7 @@ Diss: 0.4638
 
 This one just says that the most probable root in a Cmaj7 voiced as a plain old C-E-G-B is B. Clearly something isn't right.
 
-=== Analyzing information flow of the flawed model: Dyadic tonicity is vanishing <analyzing-information-flow-of-the-flawed-model-dyadic-tonicity-is-vanishing>
+=== Analysing information flow of the flawed model: Dyadic tonicity is vanishing <analyzing-information-flow-of-the-flawed-model-dyadic-tonicity-is-vanishing>
 
 The solution to these issues becomes clear when we map out exactly which variables are allowed to affect which other variables. The flowchart below shows the flow of information in the above flawed model:
 
@@ -989,7 +989,7 @@ The underlying problem is that this model directly conflates complexity, root to
 
 
 #quote(block: true)[
-  *Note:* Remember back in #link(<generalizing-polyadic-tonicity-evolving-with-time>)[Generalizing: Polyadic tonicity evolving with time] where I mentioned to ignore the modelling of likelihood of interpretation trees? This is now that bad decision coming back to bite.
+  *Note:* Remember back in #link(<generalizing-polyadic-tonicity-evolving-with-time>)[Generalizing: Polyadic tonicity evolving with time] when I mentioned to ignore the modelling of likelihood of interpretation trees? This is now that bad decision coming back to bite.
 ]
 
 #quote(block: true)[
@@ -1312,7 +1312,7 @@ Another intuitive optimization is to limit the number of children (or equivalent
 
 It is unlikely for a listener to interpret 5 notes all with respect to a non-root E4. In this case we have a Cmaj13\#11 chord represented as a tertian stack, so the following interpretations would be more intuitive for me:
 
-#figure(image("img/less-siblings.drawio.png"), caption: [More balanced tree, less siblings])
+#figure(image("img/less-siblings.drawio.png"), caption: [More balanced tree, fewer siblings])
 
 I find that 3 children per node is a reasonable limit for most interpretations.
 
@@ -1672,7 +1672,7 @@ The results can be found in #link("https://github.com/euwbah/dissonance-wasm/blo
 #quote(block: true)[
   *Note:* I have reduced the effect of `GLOBAL_TONICITY_LIKELIHOOD_SCALING` and capped the maximum (multiplicative) change in likelihood to $e$.
 
-  In other tests, the global tonicity alignment contribution to the likelihood score approached asymptotes when one note had too low or global tonicity. The lowered global tonicity scaling and new `GLOBAL_TONICITY_LIKELIHOOD_MAX_LN` parameter prevents asymptotic behavior where the model is overly confident that only one note is the tonic (nearly 100% tonicity), and the other notes have nearly 0 tonicity. This overconfidence feeds back into the algorithm the next iteration and causes a feedback loop.
+  In other tests, the global tonicity alignment contribution to the likelihood score approached asymptotes when one note had too low global tonicity. The lowered global tonicity scaling and new `GLOBAL_TONICITY_LIKELIHOOD_MAX_LN` parameter prevents asymptotic behaviour where the model is overly confident that only one note is the tonic (nearly 100% tonicity), and the other notes have nearly 0 tonicity. This overconfidence feeds back into the algorithm the next iteration and causes a feedback loop.
 
   For this reason, the minor-major triadic dissonance gap is reduced, since it scales with how confident the model is, i.e., how much higher the "tonic" scores in tonicity than other notes, and reducing global tonicity reduces variance in tonicity scores. This can be partially compensated by decreasing `TONCITY_CONTEXT_TEMPERATURE_DISS` which increases the confidence of tonicity scores only for the dissonance calculation without affecting the tonicity scores used to feed back into the next iteration.
 ]
@@ -1787,13 +1787,13 @@ C4
 └── D5
 ```
 
-In Cmaj13\#11, the algorithm identifies C as the first tonic candidate, followed by A, E, D, G, F\# and B being the least likely tonic. This mostly agrees with my intuition, except that perhaps D (tonicity 0.1378) and G (0.1368) should be swapped as I would expect to see this chord in the context of G major more than D major/minor. Note that the "tonicity" score doesn't identify quality/tonality, it merely scores the rootedness of inividual notes, so the next most likely tonics A and E are to be seen as the relative minors of C and G, rather than the relative major.
+In Cmaj13\#11, the algorithm identifies C as the first tonic candidate, followed by A, E, D, G, F\# and B being the least likely tonic. This mostly agrees with my intuition, except that perhaps D (tonicity 0.1378) and G (0.1368) should be swapped as I would expect to see this chord in the context of G major more than D major/minor. Note that the "tonicity" score doesn't identify quality/tonality, it merely scores the rootedness of individual notes, so the next most likely tonics A and E are to be seen as the relative minors of C and G, rather than the relative major.
 
 The model is not as certain of the tonic as compared to say, the other simpler 4-adic chords in the test (this can be measured using the entropy of the tonicity scores). This is expected since this 7-adic chord can appear in many contexts.
 
-While cultural entrainment will first assume that the key is G major because it contains all 7 notes of G major, this model is identifying the tonic/root as in the definition of "how many other notes are being heard relative to this note", not in the definition of the cultural sense of "key". C having the highest tonicity score agrees with how I would instictively choose to hear most notes relative to C if I had no prior knowledge of the key. This is identified as the _lydian_ tonality in modern western music.
+While cultural entrainment will first assume that the key is G major because it contains all 7 notes of G major, this model is identifying the tonic/root as in the definition of "how many other notes are being heard relative to this note", not in the definition of the cultural sense of "key". C having the highest tonicity score agrees with how I would instinctively choose to hear most notes relative to C if I had no prior knowledge of the key. This is identified as the _lydian_ tonality in modern western music.
 
-The second highest likelihood tree is an interpretation that I would use myself (Cmaj7 with D triad upper structure), so seeing it up high in what the algorithm thinks is likely, out of 6972 other trees it is considering, is a good sign.
+The second-highest likelihood tree is an interpretation that I would use myself (Cmaj7 with D triad upper structure), so seeing it up high in what the algorithm thinks is likely, out of 6972 other trees it is considering, is a good sign.
 
 ```txt
 ============  Graph diss: Cmin13 (tertian dorian)  =====================
@@ -1950,7 +1950,7 @@ Eb4
 
 Finally, just for fun, I fed a chord voicing I would never play myself, or don't recall hearing, into the algorithm, just to see if what I can make sense of it aurally and instinctively agrees with the algorithm. This Cm11b5b9b13 voicing is the Locrian scale organized in thirds from C.
 
-First, without looking at the results of the algorithm, my aural perception chooses to identify this as a weird rootless Ab dominant voicing with an added 4 (Db) for some reason. If I removed the Db, it would just be a Ab13(9) or something Bill Evans would play for a Cm7b5 or Ab7 chord. I would rank this as a big step up in perceived complexity from the previous two.
+First, without looking at the results of the algorithm, my aural perception chooses to identify this as a weird rootless Ab dominant voicing with an added 4 (Db) for some reason. If I removed the Db, it would just be an Ab13(9) or something Bill Evans would play for a Cm7b5 or Ab7 chord. I would rank this as a big step up in perceived complexity from the previous two.
 
 Now looking at the algorithm, it assigned the highest tonicity to Ab with a score of 0.15, even though Ab5 is the highest note in the voicing, and there is a slight bias coded in the likelihood algorithm to prefer lower notes as root! After that, Eb and Gb were close, F in the middle, followed by Db and C a tie, and Bb in last place. I would agree this could also be used in the context of a rootless voicing for Ebm6 or the \#4 half diminished of the key of Gb major.
 
@@ -1958,7 +1958,7 @@ Of the three 7-adic chords so far, this scores the highest dissonance, which I a
 
 === Effect of context <effect-of-context>
 
-Now I want to test if existing note toncity context can have any impact on the algorithm's output.
+Now I want to test if existing note tonicity context can have any impact on the algorithm's output.
 
 For the same 3 voicings above, I tried choosing 3 different "keys" as context: the obvious choice, the related (relative minor/major), and the "wrong" choice. To denote a "key", I set the relative tonicity of that note to twice as high as the other notes.
 
@@ -2606,9 +2606,9 @@ A5
     └── F5
 ```
 
-It is especially interesting that this particular voicing of Cm13 has two stable keys. Both C and Eb are equally possible keys that this voicing can live in, so the algorithm almost equally stabilizes both keys (with a slight preference for Eb). The context of the wildcard key A is again quickly rejected. It's also interesting to note that the perceived dissonance is lower for the context of C compared to Eb, even though the likelihood of the root Eb is slighly higher.
+It is especially interesting that this particular voicing of Cm13 has two stable keys. Both C and Eb are equally possible keys that this voicing can live in, so the algorithm almost equally stabilizes both keys (with a slight preference for Eb). The context of the wildcard key A is again quickly rejected. It's also interesting to note that the perceived dissonance is lower for the context of C compared to Eb, even though the likelihood of the root Eb is slightly higher.
 
-Finally, for Cm11b5b9b13 with roots Ab (expected domaintn), Eb (subdominant minor), and C (wildcard), we see the same pattern:
+Finally, for Cm11b5b9b13 with roots Ab (expected dominant), Eb (subdominant minor), and C (wildcard), we see the same pattern:
 
 ```txt
 ============  Graph diss: Cm11b5b9b13 with no context  =====================

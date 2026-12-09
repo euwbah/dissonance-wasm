@@ -3,7 +3,9 @@
 A WASM module for modelling perceived dissonance, tonicity (root-detection & note persistence), and
 pitch memory of up to 8 notes in real-time, in any tuning system (inputs are frequencies in Hz).
 
-The magic engine behind https://github.com/euwbah/n-edo-lattice-visualiser.
+The magic engine behind [euwbah/n-edo-lattice-visualiser](https://github.com/euwbah/n-edo-lattice-visualiser).
+
+See [the article/blog at https://euwbah.github.io/dissonance-wasm/paper/article.html](https://euwbah.github.io/dissonance-wasm/paper/article.html).
 
 ## Compilation
 
@@ -63,7 +65,3 @@ loadDissWasm();
 ```
 
 See [dissonance_wasm.d.ts](pkg/dissonance_wasm.d.ts) for function signatures and documentation.
-
-You'll probably just use
-
-- `selectCandidate` for choosing the best detemperament candidate and best existing note for the candidate to be heard relative to
