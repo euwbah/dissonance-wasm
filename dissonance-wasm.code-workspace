@@ -9,6 +9,11 @@
 			"lang.rust.toolchain": "x86_64-pc-windows-gnu"
 		},
 		"folder-color.pathColors": [],
-		"tinymist.exportTarget": "html"
+		"tinymist.exportTarget": "paged",
+		"tinymist.preview.partialRendering": true,
+		"tinymist.typstExtraArgs": [
+			"--features=html"
+		],
+		"codeQL.githubDatabase.download": "never"
 	}
 }

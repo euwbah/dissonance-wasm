@@ -1,6 +1,7 @@
 // itemplate — a modern academic HTML documentation template for Typst.
 // Compile with: typst compile --features html --format html your-file.typ
 
+#import "@preview/letmeout:0.2.0": *
 #import "styles.typ": base-styles
 #import "client.typ": client-script, prepaint-script
 
@@ -47,6 +48,54 @@ body { overflow: hidden; }
     height: 100%;
     padding-top: calc(var(--header-h) + 1px + env(safe-area-inset-top));
   }
+}
+```.text
+
+// letmeout is used for its HTML element adapters: it turns `grid`, `block`,
+// `stack`, `rect`, `align`, and friends into real HTML/CSS instead of letting
+// Typst's HTML export drop or flatten them. Its document layer, however,
+// assumes it owns the whole page. Here the app shell owns the viewport, so the
+// generated `.letmeout-page` wrapper is flattened back into the article, and
+// the shell's body typography (which letmeout's global screen style would
+// otherwise replace with the Typst document font) is restored.
+//
+// `color-scheme: none` is passed to letmeout so it leaves `color-scheme` to
+// itemplate's theme; letmeout's `light-dark()` colors then follow the active
+// itemplate theme instead of the OS preference.
+#let letmeout-shell-reset = ```
+.article .letmeout-page { break-before: auto !important; break-after: auto !important; }
+.article .letmeout-page-sheet { max-width: none !important; }
+.article .letmeout-page-body { padding: 0 !important; }
+.article .letmeout-pagebreak { display: none !important; }
+
+/* An icon and its text are separate stack items. Center them relative to each
+   other so an admonition icon sits next to its title instead of one line below. */
+.article .letmeout-stack:has(letmeout-image) { align-items: center !important; }
+
+/* letmeout copies the Typst document font and size onto every paragraph as an
+   inline style. Override that so plain paragraphs inherit the same base font
+   as list items and the rest of the shell. Nested emphasis, strong, raw, and
+   math spans keep their own inline styles. */
+.article letmeout-par {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+}
+
+/* Typst's HTML export emits html.iframe inline inside a paragraph whose line
+   box is trimmed. The iframe then overflows and overlaps the next paragraph.
+   Block layout gives it real vertical space. */
+.article iframe { display: block; max-width: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 300;
+  font-style: normal;
+  letter-spacing: normal;
+  color: var(--ink);
 }
 ```.text
 
@@ -604,7 +653,20 @@ body { overflow: hidden; }
             })
 
             html.elem("main", attrs: (id: "content", class: "content", tabindex: "-1"), {
-              html.elem("article", attrs: (class: "article"), body)
+              html.elem("article", attrs: (class: "article"), {
+                // Packages such as note-me wrap decorative images in
+                // `pdf.artifact` so screen readers skip them in the PDF. Typst's
+                // HTML export drops artifacts entirely, which would remove the
+                // admonition icons. Unwrap them for HTML only.
+                show pdf.artifact: it => {
+                  if target() == "html" { it.body } else { it }
+                }
+                // Only the article body goes through letmeout; the app shell
+                // (sidebar, topbar, and their controls) keeps itemplate's own
+                // typography and layout.
+                show: letmeout.with(color-scheme: none, css: letmeout-shell-reset)
+                body
+              })
             })
           })
         })
