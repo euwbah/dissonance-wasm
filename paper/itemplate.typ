@@ -88,6 +88,15 @@ body { overflow: hidden; }
    Block layout gives it real vertical space. */
 .article iframe { display: block; max-width: 100%; }
 
+/* letmeout's text rule wraps raw text in a span carrying the Typst code font
+   and size as inline styles. Inline styles beat the `code` rules in
+   styles.typ, so make the spans inherit from the surrounding <code> element.
+   Syntax-highlight colors and weights on those spans are left untouched. */
+.article code span {
+  font-family: inherit !important;
+  font-size: inherit !important;
+}
+
 body {
   margin: 0;
   font-family: var(--font-ui);
