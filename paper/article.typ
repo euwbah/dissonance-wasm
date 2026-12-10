@@ -23,15 +23,15 @@ _in 5D with multiverse and time travel_
 
 A new algorithm for modelling the perception of complexity and tonicity of chords up to 8 notes. Tonicity is the measure of how likely the note is to be perceived as the "tonic", which may or may not correspond to the chord. This is done in real-time which, when used in conjunction with my #link("https://github.com/euwbah/n-edo-lattice-visualiser")[visualizer], updates a model of pitch memory that tracks the listener's interpretation of up to 8 unique notes over time.
 
-This model is not biased towards any tuning system or musical culture, in the sense that there was no hard-coding of weights/penalties/points from existing musical patterns/vocabulary I am familiar with. Its only inputs are frequencies and the tonicity of each note from the previous update tick. The core model has no machine-learned/statistically regressed parameters and every step is explainable in terms of the frequencies between pairs of notes. Despite this, the results mostly agree with my subjective perception of consonance and root perception in Western/European musical harmony, more than any other model I have seen (however, this is by definition, subjective, but I just needed a model that I can agree with for my personal use).
+This model is not hard-coded towards any tuning system or musical culture, in the sense that there was no fine-tuning of weights/penalties/points based on existing musical theory/vocabulary I am familiar with. Its only inputs are frequencies and the tonicity of each note from the previous update tick. The core model has no machine-learned/statistically regressed parameters and every step is explainable in terms of the frequencies between pairs of notes. Despite this, the results mostly agree with my subjective perception of consonance and root perception under the Western/European musical harmony bias. However, this is subjective by definition, but I just needed a model that I can agree with for my personal use.
 
 The only assumption made is that the instrument has a harmonic timbre (although this setting can be changed easily by modifying #link("https://github.com/euwbah/dissonance-wasm/blob/master/src/dyad_lookup.rs")[dyad\_lookup.rs]).
 
-The model is only based on dyadic relationships between notes, but unlike most other chord complexity models with dyadic-based approaches, it:
+The model builds recursively starting only from computations of dyads, but unlike most other chord complexity models with dyadic-based approaches, it:
 
 + Captures the gestalt of the chord at different hierarchies of detail, without having to precompute the space of $N$-note chord combinations
-+ Does not have harmonic duality (major and minor triads do not have the same complexity score)
-+ Depends on the current musical context by keeping track of pitch memory over time
++ Does not admit harmonic duality (major and minor triads do not have the same complexity score)
++ Utilizes the current musical context by keeping track of pitch memory over time
 
 Two key ideas that make it work:
 
@@ -83,7 +83,7 @@ If you find any glaring shortcomings in the assumptions, find some part of the a
 
 I understand that the definition of "tonic", "dissonance", and "root" is _very_ subjective. To help narrow down the scope of my definition, I will identify some musical biases that affects my definition of these words:
 
-- Main influences: Romantic, Impressionist, Black American Music & its derivatives (including, but not exhaustively, bebop, swing, great American songbook, R&B, rap, hip-hop, blues, bluegrass, neosoul, ...), and many other contemporaries (Immanuel Wilkins, Soweto Hinkch, Peter Evans, Nick Jozwiak, Micah Thomas, Joel Ross, Jon Elbaz, Guinga, Mid-Air Theif, Brendan Byrnes, Tennyson, Mei Semones, Becca Stevens, Arthur Verocai, ...)
+- Main influences: Romantic, Impressionist, Black American Music & its derivatives (including, but not exhaustively, bebop, swing, great American songbook, R&B, rap, hip-hop, blues, bluegrass, neosoul, ...), and many other contemporaries (Immanuel Wilkins, Soweto Hinkch, Peter Evans, Nick Jozwiak, Micah Thomas, Joel Ross, Jon Elbaz, Guinga, Mid-Air Theif, Brendan Byrnes, Tennyson, Mei Semones, Becca Stevens, Arthur Verocai, Fabio Costa, Amelia Huff, ...)
 
 - Secondary influences (partial understanding and practice): Renaissance polyphony (mainly Frescobaldi), Bach, Spectralism (mainly all the composers of the Plainsound Music Edition), and Algorave/live-coded music.
 
@@ -97,21 +97,23 @@ For the context of this writing,
 
 *Concordance* refers to a numerical heuristic score of the "objective/physiological/psychoacoustical complexity" of a musical interval, i.e., we assume that every human has an innate understanding of "complex" vs "simple" harmonies, and the concordance refers to a model of whatever "simple" is. Specifically, in #link("https://en.xen.wiki/w/Harmonic_entropy")[Harmonic Entropy], the presence of timbral fusion, virtual fundamental, beatlessness, and periodicity buzz are signifiers of psychoacoustical concordance. It is assumed that concordance is a contributing factor to consonance, but not the only one. Additionally, concordance is usually measured with the absence of context/time.
 
-*Complexity* is more specific than concordance. It usually refers algorithm/math used to compute the concordance score, rather than focusing on the perceptual/modelling aspect. In this document I will use concordance and complexity interchangeably, but I will be referring to mainly the algorithmic aspect, not the attempt at modelling a universal human perception of concordance.
+*Complexity* is more specific than concordance. It usually refers to purely theoretical algorithm/math used to compute the concordance score, rather than focusing on the perception or a heuristic of it, e.g., a mathematical height function. In this document I will use concordance and complexity interchangeably, but I will be referring to mainly the algorithmic aspect, not the attempt at modelling a universal human perception of concordance.
 
 *Tonicity* is a heuristic measure of "root"-perception in chords --- a probability distribution of how likely a given pitch (either perceived in the present as external stimuli, in a listener's short-term memory, as a psychoacoustic phenomenon, or implied by cultural entrainment) will be perceived as the "root" or "tonic" of a chord (not necessarily the lowest note). I note that "root" is not rigorously definable, so I give my working definition below. Tonicity can be calculated for a single chord in stasis (played forever), or over time and in context (a chord progression/song).
 
-#quote(block: true)[
-  The tonicity distribution is an attempt to model my own understanding of Western/European harmony, something I have not yet seen in other literature (this is _not_ a softmax of a convolution kernel over pitch classes/FFT spectra, which I find more common in tonality/key-detection machine learning models). Though, my reading is probably outdated, so if you know of any references/people who share similar ideas, please let me know!
+#caution[
+  The concept of the *tonicity distribution* is an attempt to model my own understanding of Western/European harmony, something I have not yet seen in other literature (this is _not_ a softmax of a convolution kernel over pitch classes/FFT spectra, which I find more common in tonality/key-detection machine learning models). This also means that the design of such a model is inherently biased.
+
+  Though, my reading is probably outdated, so if you know of any references/people who share similar ideas, please let me know!
 ]
 
 #quote(block: true)[
   *Note:* So far, this algo only consider pitches that are currently played or have been played, but psychoacoustic and cultural modelling is not yet implemented.
 ]
 
-*Root*, as in the root of a chord/tonality is a reference pitch that is defined by musical culture and context. To give a more quantifiable definition, a note is more rooted/tonic if it is more likely for other notes in the context to be heard with respect to that note as a baseline. Conversely, a note is less rooted/tonic if it is more likely for it to be heard in relation to other notes as a baseline. Ideally, this should correspond to the "local key" of a song, i.e. a progression iii-vi-ii-V-I in C major would (probably) have C as the root, but in my experience, the melody and rhythmic phrasing can have a stronger influence on root perception than the harmony itself. For the purpose of this document, since I only need root perception to be accurate within $plus.minus 1$ fifths of the actual root (i.e., actual root is C but guessing G or F is also acceptable).
+*Root*, as in the root of a chord/tonality is a reference pitch that is defined by musical culture and context. To give a more quantifiable definition, a note is more rooted/tonic if it is more likely for other notes in the context to be heard with respect to that note as a baseline. Conversely, a note is less rooted/tonic if it is more likely for it to be heard in relation to other notes as a baseline. Ideally, this should correspond to the "local key" of a song, i.e. a progression iii-vi-ii-V-I in C major would (probably) have C as the root, but in my experience, the melody and rhythmic phrasing can have a stronger influence on root perception than the harmony itself. For the purpose of this document and my visualizer, I only need root perception to be accurate within $plus.minus 1$ fifths of the actual root (i.e., actual root is C but guessing G or F is also acceptable).
 
-- E.g., suppose there are two notes, C and a major third E above it, and suppose this is the first thing you hear in a song. Will you hear C as scale degree 1 and E as the 3rd of C; or will you hear C as scale degree b6 of the tonic E? Whatever note you hear as "1" is the root (it can also be neither, but we will not consider that possibility for simplicity's sake).
+- E.g., suppose there are two notes, C and a major third E above it, and suppose this is the first thing you hear in a song. Will you hear C as scale degree 1 and E as the 3rd of C; or will you hear C as scale degree b6 of the tonic E? My definition: whatever note you hear as the tonic "1" is the root (it can also be neither, but we will not consider that possibility for simplicity's sake).
 
 === Inspiration & references <inspiration--references>
 
@@ -222,9 +224,9 @@ How can we evaluate the perception of the whole chord by only evaluating dyads (
 
 There are models out there large enough to make sense of music. However, the two main problems I have with resorting to ML (machine learning) models are:
 
-+ *No explainability*. There are models that are a working black-box that spits out sensible harmony, but the point of this exercise/experiment is to find whether there are any principles that influence complexity and root perception that can be made objective enough for a computer to evaluate. Of course, not everything can be explained through computation alone, but I am interested to find out the exact extent of what can and cannot be done. Hence, ML won't work for this purpose.
++ *No explainability*. There are models that are a working black-box that spits out sensible harmony, but the point of this exercise/experiment is to find whether there are any principles that influence complexity and root perception that can be made objective enough for a computer to evaluate. Of course, not everything can be explained through computation alone, but I am interested to find out the exact extent of what can and cannot be done. A better deterministic heuristic model can then be used to initialize and train a better machine-learned black-box model. Hence, ML won't work for this purpose.
 
-+ *Not enough training data*. The goal of this algorithm is to be able to analyse the complexity and tonicities of any arbitrary tunings. The inputs to the algorithm are raw Hz values, and the point is for any arbitrary frequencies from whatever tuning to be supported. The issue with most models that train on MIDI/FFT melspectrograms is the 12-centric quantization of pitch, which makes it impossible to generalize to arbitrary tunings in a way that is true to the "hidden underlying human model" of pitch and complexity perception. Ideally, the algorithm should see 12edo as a special case of the underlying logic, and any other tuning system should have exactly the same underlying logic applied.
++ *Not enough training data*. The goal of this algorithm is to be able to analyse the complexity and tonicities of *arbitrary tunings*. The inputs to the algorithm are raw Hz values, and the point is for any arbitrary frequencies from whatever tuning to be supported. The issue with most models that train on MIDI/FFT melspectrograms is the 12-centric quantization of pitch, which makes it impossible to generalize to arbitrary tunings in a way that is true to the "hidden underlying human model" of pitch and complexity perception. Ideally, the algorithm should see 12edo as a special case of the underlying logic, and any other tuning system should have exactly the same underlying logic applied.
 
 === Base case: Dyadic complexity <base-case-dyadic-complexity>
 
@@ -325,9 +327,9 @@ My thought process:
 
 First, suppose we don't weight by tonicity, and let $a, b, c$ be the complexity scores of the dyads C-G, C-E, and E-G respectively, where $a < b < c$.
 
-Also (assuming complexity is invariant to transposition), $a, b, c$ will be the complexity of C-G, Eb-G, and C-Eb in the minor triad.
+Then (assuming complexity is invariant to transposition), $a, b, c$ will be the complexity of C-G, Eb-G, and C-Eb in the minor triad, respectively.
 
-If we only sum up the dyadic complexities, both C-E-G and C-Eb-G will have the same total complexity of $a + b + c$.
+If we simply sum up the dyadic complexities, both C-E-G and C-Eb-G will have the same total complexity of $a + b + c$.
 
 However, now suppose we have tonicity scores for each note. Let $t_C, t_E, t_G$ be tonicity scores for the major triad and let $s_C, s_(E flat), s_G$ be tonicity scores for the minor triad.
 
@@ -459,7 +461,7 @@ To evaluate complexity based on this particular interpretation tree:
 
 I have considered different options for evaluating the local tonicity distribution, conditioning on the parent note as root:
 
-+ Normalize tonicity scores of child nodes to 1. This is computationally efficient, but the issue would be that if a child node has very low tonicity, the complexity of the child's subtree (if any) will be discounted.
++ Normalize tonicity scores of child nodes to 1. This is computationally efficient, but if a child node has very low tonicity, the complexity of the child's subtree (if any) will be discounted.
   - Problem: If we optimize root choice and tree structure for low complexities at the subtree level there would be a feedback loop where low-tonicity subtree roots are preferred, which doesn't make sense since the main point of the model is for parents to have higher tonicity than their children.
     - Solution 1: decouple tonicity calculation from subtree complexity computation, then this issue is avoided.
       - E.g., we can compute the target tonicity by comparing the distributions of complexity scores obtained by fixing each note as root. E.g., increase the tonicity of a note if the minimum complexity score when that note is root is lower than the rest, and scale the increase by the confidence (e.g., we can measure confidence as the entropy of complexity score distributions fixing each note as root, or as the inverse of the variance of complexity scores)
@@ -704,7 +706,7 @@ After the harmonic analysis algorithm is finalized, the plan is to add rhythmic 
 
 It seems like the above methodology is complete and achieves the initial goals of non-duality, polyadic gestalt, and building a model of complexity and root perception as an emergent property of dyadic relationships in a tree structure.
 
-However, after fully implementing the above algorithm in Rust, certain tests reveal huge red flags. In the following tests, I have initialized the tonicity context using the dyadic-sum-softmax heuristic from #link(<first-step-major-vs-minor-triads>)[First step: Major vs minor triads], then ran one iteration of the tree-based update algorithm (at 1s delta time). Each chord voicing is evaluated in a vacuum with the context reset to the initial heuristic value.
+However, after fully implementing the above algorithm, certain tests reveal huge red flags. In the following tests, I have initialized the tonicity context using the dyadic-sum-softmax heuristic from #link(<first-step-major-vs-minor-triads>)[First step: Major vs minor triads], then ran one iteration of the tree-based update algorithm (at 1s delta time). Each chord voicing is evaluated in a vacuum with the context reset to the initial heuristic value.
 
 #quote(block: true)[
   *Note:* To interpret the output:
@@ -896,7 +898,7 @@ Three glaring problems:
 + Looking closely at the lowest complexity interpretation trees for C major with root C, and comparing that of root G, we see that the tree `0->2->1` (interpreted as: C is root, G is P5 of C, E is m3 below G) has complexity `0.3954`, and the tree `2->0->1` (interpreted as: G is root, C is P5 below G, E is M3 above C) has a *lower complexity* of `0.3870`. Even worse still, both of these interpretation trees score with a lower complexity score than what I think would be the most intuitive interpretation: `C->(E, G)`, i.e., C is the root, E is the M3 of the root, and G is the P5 of the root.
   - The discrepancy between `C->G->E` and `G->C->E` happens because our current algorithm only considers local tonicities between siblings, but these "trees" are simply paths/linked-lists where each parent only has one child, so there are no siblings to compare local tonicities with, resulting in tonicity scores being completely ignored in the tree's complexity calculation. The only time a note's tonicity is being used is in the final calculation of overall dissonance where the per-root aggregate complexity is weighted by the note's global tonicity.
 
-    Notice how the algorithm is not modelling the fact that C-\>G is a much more sane interpretation than G-\>C for a basic 1-3-5 triad.
+    Notice how the algorithm is not modelling the fact that C$->$G is a much more sane interpretation than G$->$C for a basic 1-3-5 triad.
 
   - The single-child depth-2 paths `C->G->E` and `G->C->E` both score lower in complexity than the intuitive `C->(E, G)` interpretation because:
     + The current function that aggregates a note's subtree complexity with its dyadic edge complexity between its parent and the note itself (see step 2c of #link(<generalizing-polyadic-complexity-using-interpretation-trees>)[tree complexity computation]) penalizes edge complexity more than subtree complexity, i.e., if $0 < a < s < 1$, then $"comp"(a, s) < "comp"(s, a)$: edge complexity should have more effect than subtree complexity on overall complexity
@@ -958,9 +960,9 @@ Since dyadic tonicity is not part of the recursion and every other part of this 
 
 To solve this, we have to find a way to *incorporate dyadic/edge tonicities in the recursion*.
 
-My first instinct is to look at the weak spots of this model to find where dyadic tonicities can be added:
+Pointing out the weak spots:
 
-+ The $"comp"(a, s)$ function for combining edge and subtree complexities.
++ The $"comp"(a, s)$ function for combining edge and subtree complexities is not a good model.
 
   - This function was heuristically made to combine the edge and subtree complexity scores, but the arbitrary precedence of edge complexity over subtree complexity just to get better triadic tonicity results was suspicious.
 
@@ -969,7 +971,10 @@ My first instinct is to look at the weak spots of this model to find where dyadi
   - The analogue of subtree tonicity is the subtree complexity. Notice that subtree complexity is directly affected by three information sources at each subtree: edge complexity, subtree complexities of its children, and local tonicity scores obtained from subtree tonicity.
   - Compare that to the active information sources that affect subtree tonicity: subtree tonicities of its children and global tonicity context. There is a very indirect recursion from the aggregation of tree complexities that affects the global tonicity context which in turn affects the subtree tonicities, but this only happens once every update step, rather than at every node traversal.
 
-+ The meaning of "tonicity" is not consistently interpreted. For individual notes, tonicity is the probability of that note being interpreted as the root, but subtree tonicity is defined as the sum of global tonicities, but it doesn't make sense for an entire subtree to "be a root". When interpreted mathematically, the sum of global tonicities of notes in a subtree is equal to the probability of the root being contained in that subtree. The current flawed algorithm uses "the probability of the root being contained in a subtree" $hat(t)_i$ to weight the complexity contribution of that subtree $"comp"(a_i, s_i)$.
++ The meaning of "tonicity" is not consistently interpreted.
+
+  - For individual notes, tonicity is the probability of that note being interpreted as the root, but subtree tonicity is defined as the sum of global tonicities, but it doesn't make sense for an entire subtree to "be a root".
+  - When interpreted mathematically, the sum of global tonicities of notes in a subtree is equal to the probability of the root being contained in that subtree. This means that the current flawed algorithm uses "the probability of the root being contained in a subtree" $hat(t)_i$ to weigh the complexity contribution of that subtree $"comp"(a_i, s_i)$, which makes no musical sense.
 
 === Decoupling likelihood, tonicity, and complexity <decoupling-likelihood-tonicity-and-complexity>
 
@@ -989,7 +994,7 @@ The underlying problem is that this model directly conflates complexity, root to
 
 
 #quote(block: true)[
-  *Note:* Remember back in #link(<generalizing-polyadic-tonicity-evolving-with-time>)[Generalizing: Polyadic tonicity evolving with time] when I mentioned to ignore the modelling of likelihood of interpretation trees? This is now that bad decision coming back to bite.
+  *Note:* Back in #link(<generalizing-polyadic-tonicity-evolving-with-time>)[Generalizing: Polyadic tonicity evolving with time] I mentioned to ignore the modelling of likelihood of interpretation trees. Turns out this was a mistake.
 ]
 
 #quote(block: true)[
