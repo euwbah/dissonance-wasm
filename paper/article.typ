@@ -1,12 +1,48 @@
 #import "itemplate.typ": *
-#import "@preview/note-me:0.6.0": *
+#import "@preview/note-me:0.6.0": admonition
+
+#let note(title: "Note", children) = admonition(
+  icon-path: "icons/info.svg",
+  icon-alt: none,
+  title: title,
+  color: rgb("#4f8bcf"),
+  children
+)
+#let tip(title: "Tip", children) = admonition(
+  icon-path: "icons/light-bulb.svg",
+  icon-alt: none,
+  title: title,
+  color: rgb("#60bb7a"),
+  children
+)
+#let important(title: "Important", children) = admonition(
+  icon-path: "icons/report.svg",
+  icon-alt: none,
+  title: title,
+  color: rgb("#8266b8"),
+  children
+)
+#let warning(title: "Warning", children) = admonition(
+  icon-path: "icons/alert.svg",
+  icon-alt: none,
+  title: title,
+  color: rgb("#d39f38"),
+  children
+)
+#let caution(title: "Caution", children) = admonition(
+  icon-path: "icons/stop.svg",
+  icon-alt: none,
+  title: title,
+  color: rgb("#da5962"),
+  children
+)
 
 #show: itemplate.with(
   doc-title: "Graph-based concordance and contextual tonicity-root-perception analysis with pitch memory for large chords",
   doc-author: "euwbah",
   lang: "en",
   initial-theme: "dark",
-  dark-theme: (accent: "#34d754", accent-ink: "#84c787", accent-soft: "#132a20", code-bg: "#08110a"),
+  dark-theme: (accent: "#34d754", accent-ink: "#84c787", accent-soft: "#132a20", code-bg: "#08110a", bg: "#0a0f0c"),
 )
 
 #set raw(theme: "Kanagawa Dragon.tmTheme")
@@ -125,8 +161,8 @@ For the context of this writing,
   Though, my reading is probably outdated, so if you know of any references/people who share similar ideas, please let me know!
 ]
 
-#quote(block: true)[
-  *Note:* So far, this algo only consider pitches that are currently played or have been played, but psychoacoustic and cultural modelling is not yet implemented.
+#note[
+  So far, this algo only consider pitches that are currently played or have been played, but psychoacoustic and cultural modelling is not yet implemented.
 ]
 
 *Root*, as in the root of a chord/tonality is a reference pitch that is defined by musical culture and context. To give a more quantifiable definition, a note is more rooted/tonic if it is more likely for other notes in the context to be heard with respect to that note as a baseline. Conversely, a note is less rooted/tonic if it is more likely for it to be heard in relation to other notes as a baseline. Ideally, this should correspond to the "local key" of a song, i.e. a progression iii-vi-ii-V-I in C major would (probably) have C as the root, but in my experience, the melody and rhythmic phrasing can have a stronger influence on root perception than the harmony itself. For the purpose of this document and my visualizer, I only need root perception to be accurate within $plus.minus 1$ fifths of the actual root (i.e., actual root is C but guessing G or F is also acceptable).
@@ -292,11 +328,9 @@ The initial tonicity heuristic can be thought of as an attempt to answer this qu
 
 For root perception, otonality first comes to mind. First a *vague* definition: we consider an interval to be *otonal* (as in overtones) if the top note can be seen as part of the harmonic series built from the bottom note. For various possible reasons, the top note in an otonal dyad is, more often than average, perceived relative to the bottom note. In a context-free vacuum, the bottom note of an otonal dyad is more "rooted", the same way a dyad is utonal (as in undertones) if the top note is more "rooted". (E.g., sing Do-Mi, and sing Mi-Do (or Le-Do) in a different key. Repeat a few times in random keys. Which note feels more like the root?)
 
-#quote(block: true)[
+#note[
   E.g., in a perfect fifth, C-G, we think of C as the root and G as the fifth. If we invert the interval across the octave so that G is now below C, then the perfect fourth G-C is utonal, and we still may think of C as the root and G as a fourth below the root (or historically, the C is a dissonant suspension that should resolve to B and/or D, then G is the root).
-]
 
-#quote(block: true)[
   Notice the *issue of duality* when it comes to root detection, a V-I progression in C major can also be a I-IV progression in G major. This can be solved by applying a cultural model (e.g., require two unique clausulae, use scale/mode/melody, etc...), but for this algorithm, as long as it answered within $plus.minus 1$ fifth of the "culturally correct" answer, I would consider it a success.
 ]
 
@@ -505,9 +539,7 @@ To evaluate complexity based on this particular interpretation tree:
       - $"comp"(0,0) = 0$ and $"comp"(1,1) = 1$: bounding min/max cases should give min/max values
       - $"comp"(a, s) in [0,1]$ is bounded with the same bounds as inputs.
 
-      #quote(block: true)[
-        *Important:* Question
-
+      #important(title: "Question")[
         Is there a better way to combine edge complexity and subtree complexity, in a way that is explainable by human perception, rather than just using intuitive mathematical properties?
 
         This is not the final edge complexity vs. subtree complexity balancing method, a modification will be made later.
@@ -533,8 +565,8 @@ I have considered different options for evaluating the local tonicity distributi
   - Problem 2: The subtree complexity is computed as the sum of child subtree complexities weighted by the child subtree's tonicity. However, now the child subtree's tonicity is simply the reciprocal of its complexity, so now multiplying the local tonicity and complexity simply cancels out to a constant!
     - Solution: from the distribution created from the mixed tonicities $m_N$ as a solution to Problem 1 above, we combine the reciprocal subtree complexity with an edge-specific weight in a non-linear way (e.g., multiplying the dyadic complexity and the reciprocal subtree complexity).
 
-#quote(block: true)[
-  *Note:* In my initial attempt (#link("https://github.com/euwbah/dissonance-wasm/blob/master/src/polyadic-old.rs")[polyadic-old.rs]), I have gone with method 3, however, this raised the computational complexity so high that the algorithm can no longer run at real time unless aggressive beam pruning was done, but that severely impacted accuracy.
+#note[
+  In my initial attempt (#link("https://github.com/euwbah/dissonance-wasm/blob/master/src/polyadic-old.rs")[polyadic-old.rs]), I have gone with method 3, however, this raised the computational complexity so high that the algorithm can no longer run at real time unless aggressive beam pruning was done, but that severely impacted accuracy.
 
   In this article, I aim to use method 2, but the computational complexity is still relatively high, so some optimizations were done to prune the search space of possible trees.
 ]
@@ -550,8 +582,7 @@ The next challenge: How to aggregate over different interpretations of the same 
     #figure(image("img/C13b9-weird.drawio.png"), caption: [Weird C13b9 interpretation])
 
 
-    #quote(block: true)[
-      *Tip:* In hindsight
+    #tip(title: "In hindsight")[
       At this current stage, I assumed that explicitly scoring the likelihoods of the tree interpretation was not necessary since the complexity scores aggregated from each root of the interpretation tree are fed back in to the algorithm to update the tonicity scores, which I assumed meant that tonicities should converge to a value that depends on the likelihoods of the trees with that root.
 
       In the #link(<the-big-problem-duality-is-still-hiding>)[next step], I will show why this is not sufficient.
@@ -680,9 +711,7 @@ Initially, I was inclined to use either the harmonic or inverse exp weighted mea
 
 However, in terms of raw numbers, I wanted to widen the gap between the probability of C being the root and the probability of G being the root. Hence, I at this point I considered using the exponentially weighted mean to aggregate per-root complexities. Musically speaking, this means that if any root choice allows for the listener to construct a high-complexity interpretation, that high-complexity interpretation would affect the overall complexity score of that root choice more significantly than a low-complexity interpretation would, e.g., multiple low-complexity interpretations are needed to "balance out" a single high-complexity interpretation.
 
-#quote(block: true)[
-  *Tip:* In hindsight
-
+#tip(title: "In hindsight")[
   This aggregation method is flawed --- this will be improved in the next sections.
 ]
 
@@ -770,9 +799,7 @@ It seems like the above methodology is complete and achieves the initial goals o
 
 However, after fully implementing the above algorithm, certain tests reveal huge red flags. In the following tests, I have initialized the tonicity context using the dyadic-sum-softmax heuristic from #link(<first-step-major-vs-minor-triads>)[First step: Major vs minor triads], then ran one iteration of the tree-based update algorithm (at 1s delta time). Each chord voicing is evaluated in a vacuum with the context reset to the initial heuristic value.
 
-#quote(block: true)[
-  *Note:* To interpret the output:
-
+#note(title: "To interpret the output")[
   - `Voicing` are cents values of notes. The order of the notes in this voicing determines the order of the tonicity values. 0 cents = A4 = 440hz as an arbitrary reference point (lower interval limit is accounted for), but for simplicity in the section below, *I will refer to 0 cents as C instead of A*.
 
   - `Diss` is the final dissonance score calculated as $sum_i hat(c)_i dot t_i$ where $hat(c)_i$ is the aggregated complexity score of all interpretation trees rooted at note $i$, and $t_i$ is the tonicity of note $i$ from the existing tonicity context, which is the tonicities computed from the dyadic tonicity heuristic model.
@@ -1012,9 +1039,7 @@ The main issue is that the *dyadic tonicity is not part of the recursion*, it is
 Since dyadic tonicity is not part of the recursion and every other part of this model is symmetric (as in, harmonic duality of major/minor), over time the model will always converge to a dualistic model.
 
 
-#quote(block: true)[
-  *Warning:* Exit plan
-
+#warning(title: "Exit plan")[
   One possible solution is to not use a tree structure/recursion at all, and just directly combine dyadic tonicities with dyadic complexity scores.
 
   However, I wanted the gestalt property of substructures to be modelled, so I could not do away with the tree-based interpretation.
@@ -1055,12 +1080,12 @@ Neither of these options help to directly increase the likelihood of the first (
 The underlying problem is that this model directly conflates complexity, root tonicity, and likelihood of trees. If we didn't have this direct relationship, there would be no need to fine-tune the complexity scores of each tree structure to yield the "correct" choice of root.
 
 
-#quote(block: true)[
-  *Note:* Back in #link(<generalizing-polyadic-tonicity-evolving-with-time>)[Generalizing: Polyadic tonicity evolving with time] I mentioned to ignore the modelling of likelihood of interpretation trees. Turns out this was a mistake.
+#note[
+  Back in #link(<generalizing-polyadic-tonicity-evolving-with-time>)[Generalizing: Polyadic tonicity evolving with time] I mentioned to ignore the modelling of likelihood of interpretation trees. Turns out this was a mistake.
 ]
 
-#quote(block: true)[
-  *Note:* #link("https://en.wikipedia.org/wiki/Likelihood_function")[Likelihood] is a statistical term that refers to the probability of observing some data given a model. However, I am not using this word in that rigorous sense, I am just using it as a keyword that refers to "how likely a listener is to perceive this interpretation tree as the model of the chord voicing they heard".
+#note[
+  #link("https://en.wikipedia.org/wiki/Likelihood_function")[Likelihood] is a statistical term that refers to the probability of observing some data given a model. However, I am not using this word in that rigorous sense, I am just using it as a keyword that refers to "how likely a listener is to perceive this interpretation tree as the model of the chord voicing they heard".
 ]
 
 The fix is to decouple likelihood from complexity. Let's forget the current model, and now consider how to recursively compute both the likelihood and complexity of trees. *Once we know how to compute the likelihood of a tree, then the tonicity of a note is simply equal to the sum of the likelihood of trees with that note as its root.*
@@ -1267,8 +1292,8 @@ const TONICITY_CONTEXT_TEMPERATURE_TARGET: f64 = 0.5;
 const TONICITY_CONTEXT_TEMPERATURE_DISS: f64 = 0.1;
 ```
 
-#quote(block: true)[
-  *Note:* The full results from this initial test can be found in #link("https://github.com/euwbah/dissonance-wasm/blob/master/paper/test_graph_diss.txt")[paper/test\_graph\_diss.txt] and #link("https://github.com/euwbah/dissonance-wasm/blob/master/paper/test_sanity1.txt")[paper/test\_sanity1.txt].
+#note[
+  The full results from this initial test can be found in #link("https://github.com/euwbah/dissonance-wasm/blob/master/paper/test_graph_diss.txt")[paper/test\_graph\_diss.txt] and #link("https://github.com/euwbah/dissonance-wasm/blob/master/paper/test_sanity1.txt")[paper/test\_sanity1.txt].
 
   The test function `graph_diss()` has adjustable parameters that control how much information is displayed. Currently, only the top 2 likelihood and lowest 2 complexity trees are displayed per root, and the overall top 10 dissonance contributing trees are displayed for each chord voicing.
 
@@ -1312,8 +1337,8 @@ Sanity metrics checks the basic requirements of the algorithm:
 - `targ. C conf min`: The target tonicity of C in the C minor triad. A higher value means that the model is more confident that C is the root of the C minor triad.
   - In the old version of this project (before this article was written), the model would say Eb is the root of the C minor triad. This is not exactly wrong (because relative major), but according to intuition, in a vacuum, the perfect fifth C-G's likelihood contribution to C as root should outweigh the major third between Eb and G, which this model is now able to capture.
 
-#quote(block: true)[
-  *Note:* After some optimizations & more tuning, I ran a larger set of tests: see #link(<algorithm-v2-results-post-optimizationtuning>)[Algorithm v2 results post-optimization/tuning]
+#note[
+  After some optimizations & more tuning, I ran a larger set of tests: see #link(<algorithm-v2-results-post-optimizationtuning>)[Algorithm v2 results post-optimization/tuning]
 ]
 
 == Practical considerations <practical-considerations>
@@ -1326,15 +1351,13 @@ Unlike other models of harmonic analysis that rely on only notes that are curren
 
 The exact implementation is beyond the scope of this article, but in a nutshell, a maximum of 8 notes in the contextual memory is maintained. Each note has a persistence score such that when it gets to 0, the note is removed from memory. The persistence of each note is computed using its tonicity and also its *dissonance contribution* (i.e., the difference of complexity when this note is present vs absent). The persistence score also determines which note is the first to go when the max number of notes is exceeded. Ideally, there should be no maximum limit on the number of notes, however, this was necessary to keep the computation manageable for real-time performance.
 
-#quote(block: true)[
-  *Note:* I am still not yet fully satisfied with the pitch memory model. Right now it is over reliant on the dissonance and tonicity scoring system of this algorithm, but this causes it to be limited to too few notes. I am considering eventually implementing a decoupled pitch memory model based on something like #link("https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.00666/full")[A Dynamical Model of Pitch Memory (Kim Ji Chul)] and #link("https://deutsch.ucsd.edu/psychology/pages.php?i=209")[Short Term Memory for Tones (Diana Deutsch)]
+#note[
+  I am still not yet fully satisfied with the pitch memory model. Right now it is over reliant on the dissonance and tonicity scoring system of this algorithm, but this causes it to be limited to too few notes. I am considering eventually implementing a decoupled pitch memory model based on something like #link("https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.00666/full")[A Dynamical Model of Pitch Memory (Kim Ji Chul)] and #link("https://deutsch.ucsd.edu/psychology/pages.php?i=209")[Short Term Memory for Tones (Diana Deutsch)]
 ]
 
 When a new note is played that is not already in the pitch memory model (and also not an octave-equivalent of an existing note), the visualizer goes through a pre-computed list of possible JI ratio interpretations to perform real-time detemperament. These various interpretations are sent as candidate frequencies to this algorithm, where each candidate is assessed as the $(N+1)$-th note. The new candidate will be initialized with an initial tonicity score proportionate to the average-of-dyads heuristic in #link(<first-step-major-vs-minor-triads>)[First step: Major vs minor triads].
 
-#quote(block: true)[
-  *Important:* Question
-
+#important(title: "Question")[
   How to improve the initial tonicity assignment of new candidates, especially so that the existing tonicities of notes are not too affected?
 
   Besides initializing $t_"new"$ as the heuristic value, I have also tried initializing it to some small value like 0.001. Both seemed to end up with similar results in my experiments playing around with the visualizer.
@@ -1346,7 +1369,7 @@ Then, the "best candidate" will be picked, which is scored on a heuristic that d
 
 I would be happy if the algorithm could run as is. The problem now is that the computational complexity explodes exponentially with the number of notes. If I have 7 notes in the pitch memory model and I am playing one new note, the algorithm has to consider all possible interpretation trees with 8 notes, multiplied by the number of candidate frequencies for the new note (which can be up to 20). This gives a maximal complexity of performing a DFS on $8^7 dot 20 = 41,943,040$ trees per update tick.
 
-#quote(block: true)[
+#note[
   This complexity is already an improvement over the previous version of the algorithm in #link("https://github.com/euwbah/dissonance-wasm/blob/master/src/polyadic-old.rs")[polyadic-old.rs] that grew factorially with the number of notes, the previous algorithm would have to consider $8! dot 7! dot 20 = 4,064,256,000$ trees for a full search.
 ]
 
@@ -1443,8 +1466,8 @@ The right tree for Cmaj13\#11 models the interpretation as:
 
 *Claim 2*: The intuitive "weirdness" of tree comes from inversions of the pre-order traversal when compared to the pitch-order of the voicing. Given an original ordering of notes $(N_i)_(i=1)^N$ from low to high, the number of *inversions* is the number of pairs of notes $(N_i, N_j)$ such that $i < j$ but $N_i$ appears after $N_j$ in the pre-order traversal of the tree.
 
-#quote(block: true)[
-  *Important:* These claims are merely hypotheses. They come from testing my intuition on a few examples, but I would like to know if there are any more rigorous ways to justify these, or if there are any counter-examples.
+#important[
+  These claims are merely hypotheses. They come from testing my intuition on a few examples, but I would like to know if there are any more rigorous ways to justify these, or if there are any counter-examples.
 ]
 
 Going back to the Cmaj13\#11 example, the left tree's pre-order (C4, E4, F\#5, G4, B4, A5, D5) has 4 inversions when compared to pitch-order:
@@ -1472,8 +1495,8 @@ But the right tree's pre-order (C4, G4, A4, C\#4, E4, C5) has 4 inversions:
 
 Working through more of these examples gave me more confidence that limiting the number of inversions in pre-order traversal would help prune the search space of interpretation trees in a way that prioritizes more intuitive interpretations while still being very computationally efficient.
 
-#quote(block: true)[
-  *Note:* So far, all the previous examples use the bottom note as the root of the interpretation tree.
+#note[
+  So far, all the previous examples use the bottom note as the root of the interpretation tree.
 
   If we consider inversions of the root of the tree (which is the first node in the pre-order traversal), then making the highest-pitched note a root of the tree will prune *all* trees for chords with more than `max_inversions` notes, since every note will be an inversion of at least the root.
 
@@ -1742,8 +1765,8 @@ The results can be found in #link("https://github.com/euwbah/dissonance-wasm/blo
 
 === Sanity tests <sanity-tests>
 
-#quote(block: true)[
-  *Note:* I have reduced the effect of `GLOBAL_TONICITY_LIKELIHOOD_SCALING` and capped the maximum (multiplicative) change in likelihood to $e$.
+#note[
+  I have reduced the effect of `GLOBAL_TONICITY_LIKELIHOOD_SCALING` and capped the maximum (multiplicative) change in likelihood to $e$.
 
   In other tests, the global tonicity alignment contribution to the likelihood score approached asymptotes when one note had too low global tonicity. The lowered global tonicity scaling and new `GLOBAL_TONICITY_LIKELIHOOD_MAX_LN` parameter prevents asymptotic behaviour where the model is overly confident that only one note is the tonic (nearly 100% tonicity), and the other notes have nearly 0 tonicity. This overconfidence feeds back into the algorithm the next iteration and causes a feedback loop.
 
@@ -2972,8 +2995,8 @@ C4
 └── Ab5
 ```
 
-#quote(block: true)[
-  *Note:* To test this model thoroughly and with real-time constraints (where a maximum of 800 trees are scanned for tonicity updates and 4000 trees for detemperament candidate selection), I highly recommend playing around with the #link("https://github.com/euwbah/n-edo-lattice-visualiser")[visualizer] --- for 12EDO, it works with MIDI input through the browser. It takes a bit of setup, but #link(<thanks-for-reading>)[I will be happy to assist if necessary].
+#note[
+  To test this model thoroughly and with real-time constraints (where a maximum of 800 trees are scanned for tonicity updates and 4000 trees for detemperament candidate selection), I highly recommend playing around with the #link("https://github.com/euwbah/n-edo-lattice-visualiser")[visualizer] --- for 12EDO, it works with MIDI input through the browser. It takes a bit of setup, but #link(<thanks-for-reading>)[I will be happy to assist if necessary].
 ]
 
 == Appendix <appendix>
