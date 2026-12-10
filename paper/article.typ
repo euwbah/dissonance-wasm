@@ -2,11 +2,11 @@
 #import "@preview/note-me:0.6.0": *
 
 #show: itemplate.with(
-    doc-title: "Graph-based concordance and contextual tonicity-root-perception analysis with pitch memory for large chords",
-    doc-author: "euwbah",
-    lang: "en",
-    initial-theme: "dark",
-    dark-theme: (accent: "#34d754", accent-ink: "#84c787", accent-soft: "#132a20", code-bg: "#08110a")
+  doc-title: "Graph-based concordance and contextual tonicity-root-perception analysis with pitch memory for large chords",
+  doc-author: "euwbah",
+  lang: "en",
+  initial-theme: "dark",
+  dark-theme: (accent: "#34d754", accent-ink: "#84c787", accent-soft: "#132a20", code-bg: "#08110a"),
 )
 
 #set raw(theme: "Kanagawa Dragon.tmTheme")
@@ -42,11 +42,29 @@ Because it only depends on dyadic relationships, it is computationally efficient
 
 Example of previous algorithm (less accurate root detection, requires hard coding rules based on circle of fifths which does not work for non-standard tonalities):
 
-#html.iframe(src: "https://www.youtube.com/embed/oR8KHLdCCwA?si=Fa__0_ofBixHZEYV", allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share", title: "YouTube video player", referrerpolicy: "strict-origin-when-cross-origin", width: 560, height: 315, allowfullscreen: true, style: "border: 0")
+#html.iframe(
+  src: "https://www.youtube.com/embed/oR8KHLdCCwA?si=Fa__0_ofBixHZEYV",
+  allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+  title: "YouTube video player",
+  referrerpolicy: "strict-origin-when-cross-origin",
+  width: 560,
+  height: 315,
+  allowfullscreen: true,
+  style: "border: 0",
+)
 
 Example of new algorithm (more accurate root detection, no hard coding any cultural parameters besides octave equivalence and harmonic timbres):
 
-#html.iframe(src: "https://www.youtube.com/embed/2NnAD1KjXdw?si=-YAK_y8kwxlgtImi", allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share", title: "YouTube video player", referrerpolicy: "strict-origin-when-cross-origin", width: 560, height: 315, allowfullscreen: true, style: "border: 0")
+#html.iframe(
+  src: "https://www.youtube.com/embed/2NnAD1KjXdw?si=-YAK_y8kwxlgtImi",
+  allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+  title: "YouTube video player",
+  referrerpolicy: "strict-origin-when-cross-origin",
+  width: 560,
+  height: 315,
+  allowfullscreen: true,
+  style: "border: 0",
+)
 
 See #link("https://www.youtube.com/playlist?list=PLJXVjYxYcHyL19MvzaT3w8EjgpDJGSaGh")[more examples on my channel]
 
@@ -117,7 +135,9 @@ For the context of this writing,
 
 === Inspiration & references <inspiration--references>
 
-==== #link("https://www.plainsound.org/pdfs/HCD.pdf")[A History of 'Consonance' and 'Dissonance' --- James Tenney] <a-history-of-consonance-and-dissonance--james-tenney>
+==== #link(
+  "https://www.plainsound.org/pdfs/HCD.pdf",
+)[A History of 'Consonance' and 'Dissonance' --- James Tenney] <a-history-of-consonance-and-dissonance--james-tenney>
 
 - Cultural and historical aspects of how the perception/definition of what is "consonant" evolves, tracing specifically the lineage of the European classical tradition.
 
@@ -141,7 +161,13 @@ See also: #link("https://gist.github.com/endolith/3066664")[Python implementatio
 + No restriction to JI-only intervals. It considers the pure frequency content of two complex tones (i.e., musical notes with harmonic partials) and measuring the "roughness".
 + Introduces the idea of "roughness" caused by the interaction of beating partials within the critical band: the gray area of when a beating/warbling sensation frequency is too low frequency to be heard as a pitch, but too high frequency to be heard as beats/rhythm, is claimed to be a major contributor to the perception of dissonance in intervals. This is claimed to model the physiology of the basilar membrane, where two frequencies that are too close together will cause physically overlapping excitation patterns on the membrane, causing the indistinguishability of pitches.
 
-#html.iframe(src: "https://luphoria.com/xenpaper/#embed:(1%2F2)_%7Br440hz%7D%0A80%3A81-_%23_slow_audible_beating%0A50%3A51-_%23_fast_audible_beating%0A40%3A41-_%23_%3F%3F%3F_%22critical_band%22%0A30%3A31-_%23_almost_two_notes%0A20%3A21-_%23_two_distinguishable_notes%0A10%3A11-_%23_two_easily_distinguishable_notes", title: "Xenpaper", width: 560, height: 270, style: "border: 0")
+#html.iframe(
+  src: "https://luphoria.com/xenpaper/#embed:(1%2F2)_%7Br440hz%7D%0A80%3A81-_%23_slow_audible_beating%0A50%3A51-_%23_fast_audible_beating%0A40%3A41-_%23_%3F%3F%3F_%22critical_band%22%0A30%3A31-_%23_almost_two_notes%0A20%3A21-_%23_two_distinguishable_notes%0A10%3A11-_%23_two_easily_distinguishable_notes",
+  title: "Xenpaper",
+  width: 560,
+  height: 270,
+  style: "border: 0",
+)
 
 I appreciated that this model ties back to the physiology of hearing, which gives a sense of universality (even though in reality much more experiments are needed to confirm this).
 
@@ -184,23 +210,47 @@ It is possible for the negative variant of a chord to have the exact same set of
 
 However, for non-mirror symmetric chords, this property does not hold, e.g. the negative of 4:5:6:7 is 60:70:84:105, which I think should deserve a much higher *complexity* score. To demonstrate what I mean by "complexity", consider:
 
-#html.iframe(src: "https://luphoria.com/xenpaper/#embed:(1)%0A4%2F4_4%3A5_4%3A5%3A6_4%3A5%3A6%3A7--.%0A60%2F60_60%3A70_60%3A70%3A84_60%3A70%3A84%3A105--", title: "Xenpaper", width: 560, height: 180, style: "border: 0")
+#html.iframe(
+  src: "https://luphoria.com/xenpaper/#embed:(1)%0A4%2F4_4%3A5_4%3A5%3A6_4%3A5%3A6%3A7--.%0A60%2F60_60%3A70_60%3A70%3A84_60%3A70%3A84%3A105--",
+  title: "Xenpaper",
+  width: 560,
+  height: 180,
+  style: "border: 0",
+)
 
 Even though all 6 pairwise dyads are the same intervals, there are other psychoacoustic features like timbral fusion/combination tones/virtual fundamental that are much weaker in the latter than in the former, which contributes to the second "negative" chord being more complex.
 
 Put another way, if all four notes were played together (in the context of a song with other instruments playing),
 
-#html.iframe(src: "https://luphoria.com/xenpaper/#embed:(1)%0A4%3A5%3A6%3A7--.%0A60%3A70%3A84%3A105--", title: "Xenpaper", width: 560, height: 180, style: "border: 0")
+#html.iframe(
+  src: "https://luphoria.com/xenpaper/#embed:(1)%0A4%3A5%3A6%3A7--.%0A60%3A70%3A84%3A105--",
+  title: "Xenpaper",
+  width: 560,
+  height: 180,
+  style: "border: 0",
+)
 
 ...a chord would be more complex if, for an ear-trained musician/transcriber, it would be:
 
 + Harder to find all 4 notes in `4:5:6:7` than in `60:70:84:105`, i.e., some inner voice may be missed out when attempting to transcribe. (Play the following examples with other songs playing in the background to simulate the experiment).
 
-  #html.iframe(src: "https://luphoria.com/xenpaper/#embed:(1)_%23_hear_the_missing_note%3F%0A8%3A10%3A12%3A14%3A18--._%7Br16%2F17%7D%0A8%3A10%3A14%3A18--._%7Br17%2F16%7D%0A%23_hear_the_missing_note_now%3F%0A60%3A70%3A84%3A105%3A135--._%7Br16%2F17%7D%0A60%3A70%3A105%3A135--", title: "Xenpaper", width: 560, height: 245, style: "border: 0")
+  #html.iframe(
+    src: "https://luphoria.com/xenpaper/#embed:(1)_%23_hear_the_missing_note%3F%0A8%3A10%3A12%3A14%3A18--._%7Br16%2F17%7D%0A8%3A10%3A14%3A18--._%7Br17%2F16%7D%0A%23_hear_the_missing_note_now%3F%0A60%3A70%3A84%3A105%3A135--._%7Br16%2F17%7D%0A60%3A70%3A105%3A135--",
+    title: "Xenpaper",
+    width: 560,
+    height: 245,
+    style: "border: 0",
+  )
 
 + Easier to correctly identify any of the 4 notes in `4:5:6:7` than in `60:70:84:105`;
 
-  #html.iframe(src: "https://luphoria.com/xenpaper/#embed:(1)_%23_hear_a_change%3F%0A60%3A70%3A83%3A105--._%7Br16%2F17%7D%0A60%3A70%3A84%3A105--.._%7Br17%2F16%7D%0A%23_hear_a_change_now%3F%0A64%3A81%3A96%3A112--._%7Br16%2F17%7D%0A64%3A80%3A96%3A112--.", title: "Xenpaper", width: 560, height: 245, style: "border: 0")
+  #html.iframe(
+    src: "https://luphoria.com/xenpaper/#embed:(1)_%23_hear_a_change%3F%0A60%3A70%3A83%3A105--._%7Br16%2F17%7D%0A60%3A70%3A84%3A105--.._%7Br17%2F16%7D%0A%23_hear_a_change_now%3F%0A64%3A81%3A96%3A112--._%7Br16%2F17%7D%0A64%3A80%3A96%3A112--.",
+    title: "Xenpaper",
+    width: 560,
+    height: 245,
+    style: "border: 0",
+  )
 
 (Not a conclusive demo, just some anecdotal examples that may or may not work for you.)
 
@@ -395,18 +445,18 @@ Softmax tonicity scores (Minor):
 Using $f(k, t_X, t_Y) = k dot (t_X + t_Y)$, we have:
 
 $
-  "comp"(C,E,G) &= 1.512 dot (0.3424 + 0.3253) + 1.759 dot (0.3424 + 0.3323) + 1.764 dot (0.3323 + 0.3253) \
-  &= 3.3563661 \
-  "comp"(C,E flat,G) &= 1.512 dot (0.3414 + 0.3243) + 1.764 dot (0.3414 + 0.3343) + 1.759 dot (0.3343 + 0.3243) \
-  &= 3.3569506
+       "comp"(C,E,G) & = 1.512 dot (0.3424 + 0.3253) + 1.759 dot (0.3424 + 0.3323) + 1.764 dot (0.3323 + 0.3253) \
+                     & = 3.3563661 \
+  "comp"(C,E flat,G) & = 1.512 dot (0.3414 + 0.3243) + 1.764 dot (0.3414 + 0.3343) + 1.759 dot (0.3343 + 0.3243) \
+                     & = 3.3569506
 $
 
 Or using $f(k, t_X, t_Y) = k dot t_X dot t_Y$:
 $
-  "comp"(C,E,G) &= 1.512 dot (0.3424 dot 0.3253) + 1.759 dot (0.3424 dot 0.3323) + 1.764 dot (0.3323 dot 0.3253) \
-  &= 0.55923229148 \
-  "comp"(C,E flat,G) &= 1.512 dot (0.3414 dot 0.3243) + 1.764 dot (0.3414 dot 0.3343) + 1.759 dot (0.3343 dot 0.3243) \
-  &= 0.55942730643
+       "comp"(C,E,G) & = 1.512 dot (0.3424 dot 0.3253) + 1.759 dot (0.3424 dot 0.3323) + 1.764 dot (0.3323 dot 0.3253) \
+                     & = 0.55923229148 \
+  "comp"(C,E flat,G) & = 1.512 dot (0.3414 dot 0.3243) + 1.764 dot (0.3414 dot 0.3343) + 1.759 dot (0.3343 dot 0.3243) \
+                     & = 0.55942730643
 $
 
 Note that the minor triad is only very slightly more complex than the major triad. The major-minor complexity gap can be widened further by decreasing the softmax temperature to give more opinionated tonicity scores, or by tweaking $f$.
@@ -419,7 +469,13 @@ We can trivially extend to 7-note chords from the triad case by repeating the sa
 
 However, in my experiments, this completely misses the gestalt of the chord. E.g., a common voicing for a C13b9 chord is C Bb for the left hand and E A Db in the right hand. Now, the E A C\#/Db forms an A major triad upper structure that easily stands out in the chord (because of its consonance). At the same time, I recognize C Bb E as a dominant 7th fragment.
 
-#html.iframe(src: "https://luphoria.com/xenpaper/#embed:(1)%7Br261.3hz%7D%0A%5B0_10_'4_'9_''1%5D---%0A%5B0_10%5D--%5B'4_'9_''1%5D--", title: "Xenpaper", width: 560, height: 175, style: "border: 0")
+#html.iframe(
+  src: "https://luphoria.com/xenpaper/#embed:(1)%7Br261.3hz%7D%0A%5B0_10_'4_'9_''1%5D---%0A%5B0_10%5D--%5B'4_'9_''1%5D--",
+  title: "Xenpaper",
+  width: 560,
+  height: 175,
+  style: "border: 0",
+)
 
 #figure(image("img/C13b9.drawio.png"), caption: [C13b9])
 
@@ -505,7 +561,13 @@ The next challenge: How to aggregate over different interpretations of the same 
 
 To give another example, compare this voicing of 13b9 to other voicings with octaves shifted around:
 
-#html.iframe(src: "https://luphoria.com/xenpaper/#embed:(1)%7Br261.3hz%7D%0A%5B0_10_'1_'4_'9%5D---%0A%5B0_1_9_'4_'10%5D---%0A%5B0_9_'1_'4_'10%5D---%0A%5B4_9_'0_'1_'10%5D---", title: "Xenpaper", width: 560, height: 235, style: "border: 0")
+#html.iframe(
+  src: "https://luphoria.com/xenpaper/#embed:(1)%7Br261.3hz%7D%0A%5B0_10_'1_'4_'9%5D---%0A%5B0_1_9_'4_'10%5D---%0A%5B0_9_'1_'4_'10%5D---%0A%5B4_9_'0_'1_'10%5D---",
+  title: "Xenpaper",
+  width: 560,
+  height: 235,
+  style: "border: 0",
+)
 
 I think it's fair to say all these voicings of C13b9 have differing perceived complexities, and there is a reason why some are more commonly played than others.
 
@@ -1015,7 +1077,10 @@ Now we have to rework the meaning of subtrees, edges, nodes, tonicity, and compl
   [Edge], [Dyadic tonicity alignment], [Higher if parent is "more tonic" than child in a vacuum],
   [Subtree], [Subtree complexity], [Weighted complexity of aggregate of child's subtree complexity & edge complexity],
   [Subtree], [Subtree likelihood], [Likelihood of listener choosing to perceive the chord as this tree],
-  [Subtree], [Subtree tonicity], [Sum of global tonicities of all nodes in subtree = probability that perceived root is contained in subtree],
+  [Subtree],
+  [Subtree tonicity],
+  [Sum of global tonicities of all nodes in subtree = probability that perceived root is contained in subtree],
+
   [Subtree], [Edge count], [Number of edges in subtree (number of nodes - 1)],
 )
 
@@ -1099,8 +1164,8 @@ The adjustable parameters below can be found and modified near the top of #link(
 
 $
   c_j = cases(
-  sum_(i in "children"(j)) hat(t)_i dot "comp"_k (a_i, s_i)\, quad & "if" i "has children",
-  sum_(i in "children"(j)) hat(t)_i dot a_i\, & "if" i "is a leaf"
+    sum_(i in "children"(j)) hat(t)_i dot "comp"_k (a_i, s_i)\, quad & "if" i "has children",
+    sum_(i in "children"(j)) hat(t)_i dot a_i\, & "if" i "is a leaf"
   )
 $
 
@@ -1140,8 +1205,8 @@ The first component $kappa (lambda_i, c_i)$ captures the likelihood of the child
 
 $
   kappa (lambda_i, c_i) = cases(
-  1 & "if" i "-th child is a leaf"\,,
-  lambda_i^(1 + k dot (0.5 - c_i)) dot 2^(b dot (0.5 - c_i) - p) quad & "otherwise"\,
+    1 & "if" i "-th child is a leaf"\,,
+    lambda_i^(1 + k dot (0.5 - c_i)) dot 2^(b dot (0.5 - c_i) - p) quad & "otherwise"\,
   )
 $
 Where `COMPLEXITY_LIKELIHOOD_SCALING` is initially set to 2.0, `COMPLEXITY_LIKELIHOOD_BIAS` to 1.5 and `DEEP_TREE_LIKELIHOOD_PENALTY` set to
@@ -1156,8 +1221,8 @@ Note that the conservative range of $t_(j -> i) in (0.44, 0.56)$ and extremely l
 Finally, the third component $"global-align"(j -> i)$ is the global tonicity alignment of parent $j$ and child $i$, computed the logistic function applied to the ratio between their global tonicities $t_j / t_i$. This contribution is scaled by `GLOBAL_TONICITY_LIKELIHOOD_SCALING` initially set to 4.0:
 
 $
-  L(j -> i) &= 1/(1 + exp(1 - "clamp"(t_j/t_i, 1/50, 50))), \
-  "global-align"(j -> i) &= #`GLOBAL_TONICITY_LIKELIHOOD_SCALING`^(L(j -> i) - 0.5).
+               L(j -> i) & = 1/(1 + exp(1 - "clamp"(t_j/t_i, 1/50, 50))), \
+  "global-align"(j -> i) & = #`GLOBAL_TONICITY_LIKELIHOOD_SCALING`^(L(j -> i) - 0.5).
 $
 
 ==== Computing final dissonance score <computing-final-dissonance-score>
@@ -1341,7 +1406,10 @@ However, the left tree feels "all over the place". My intuition told me it had s
 
 Initially I thought that this was only due to the tertian nature of the voicing, so I tried this experiment with another common voicing: C4 C\#4 E4 G4 A4 C5, which is relatively common closed voicing for C13b9:
 
-#figure(image("img/C13b9-preorder-intuition.drawio.png"), caption: [C13b9 pre-order intuitive interpretation comparison])
+#figure(
+  image("img/C13b9-preorder-intuition.drawio.png"),
+  caption: [C13b9 pre-order intuitive interpretation comparison],
+)
 
 There is only one difference between the two trees: the position of E4 and A4 are swapped (and the children of C4 are sorted in ascending pitch as usual). Both trees still preserve the A major substructure of the voicing as a subtree.
 
@@ -3106,8 +3174,14 @@ If you have made it until here, I sincerely thank you and appreciate your intere
 
 If you wish to support my work & research, you may share this article, star #link("https://github.com/euwbah/dissonance-wasm")[this repository on GitHub], subscribe to my YouTube channel, or consider #link("https://github.com/sponsors/euwbah")[sponsoring me].
 
-#link("https://www.youtube.com/channel/UC5KoRLrbkARhAUQC1tBngaA")[#html.img(src: "https://img.shields.io/youtube/channel/subscribers/UC5KoRLrbkARhAUQC1tBngaA?label=YouTube%3A%20euwbah&style=social", alt: "YouTube")]
+#link("https://www.youtube.com/channel/UC5KoRLrbkARhAUQC1tBngaA")[#html.img(
+  src: "https://img.shields.io/youtube/channel/subscribers/UC5KoRLrbkARhAUQC1tBngaA?label=YouTube%3A%20euwbah&style=social",
+  alt: "YouTube",
+)]
 
-#link("https://github.com/sponsors/euwbah")[#html.img(src: "https://img.shields.io/github/sponsors/euwbah?style=for-the-badge", alt: "GitHub Sponsors")]
+#link("https://github.com/sponsors/euwbah")[#html.img(
+  src: "https://img.shields.io/github/sponsors/euwbah?style=for-the-badge",
+  alt: "GitHub Sponsors",
+)]
 
 Thank you!
