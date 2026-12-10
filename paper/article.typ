@@ -3197,14 +3197,22 @@ If you have made it until here, I sincerely thank you and appreciate your intere
 
 If you wish to support my work & research, you may share this article, star #link("https://github.com/euwbah/dissonance-wasm")[this repository on GitHub], subscribe to my YouTube channel, or consider #link("https://github.com/sponsors/euwbah")[sponsoring me].
 
-#link("https://www.youtube.com/channel/UC5KoRLrbkARhAUQC1tBngaA")[#html.img(
-  src: "https://img.shields.io/youtube/channel/subscribers/UC5KoRLrbkARhAUQC1tBngaA?label=YouTube%3A%20euwbah&style=social",
-  alt: "YouTube",
-)]
-
-#link("https://github.com/sponsors/euwbah")[#html.img(
-  src: "https://img.shields.io/github/sponsors/euwbah?style=for-the-badge",
-  alt: "GitHub Sponsors",
-)]
+#align(center)[
+  #grid(columns: 2)[
+    #link("https://youtube.com/@euwbah?si=7VFBctyn-klWFJyq")[
+      #html.img(
+        src: "https://img.shields.io/badge/YouTube-%23FF0000.svg?style=for-the-badge&logo=YouTube&logoColor=white",
+        alt: "@euwbah on YouTube",
+      )
+    ]
+  ][
+    #link("https://github.com/sponsors/euwbah")[
+      #html.img(
+        src: "https://img.shields.io/github/sponsors/euwbah?style=for-the-badge",
+        alt: "GitHub Sponsors",
+      )
+    ]
+  ]
+]
 
 Thank you!
